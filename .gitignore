@@ -1,2 +1,6 @@
 .idea
-custom_components/elenia/__pycache__
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
