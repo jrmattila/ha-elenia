@@ -1,57 +1,56 @@
-# Home Assistant integration for Elenia
+# Elenia for Home Assistant
 
-This is a custom component to integrate Home Assistant with Elenia
+Electricity consumption, current prices and planned relay states from Elenia.
+Requires Home Assistant 2026.1.0 or newer and a newer meter that provides
+five-minute consumption readings.
+
 ## Setup
-Add to hacs as a custom repository:
 
-[![Open your Home Assistant instance and open a repository inside the Home Assistant Community Store.](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=jrmattila&repository=ha-elenia&category=Integration)
+Download **Elenia** from HACS and restart Home Assistant.
 
-## Features
-### Electricity consumption data
-Sensors for total kWh reading and one for each electric phases. The measurement is total reading, which increases in time. You can use utility helper to deduce for example hourly data from that.
+1. Open **Settings → Devices & services → Add integration → Elenia**.
+2. Enter your Aina account email and password.
+3. Select the metering point.
 
-### Price data
-There are price sensors showing distribution price, spot price and total price.
-### Relay data
-Sensors are exposed for the states of both relays. These are taken from the relay schedule plan that is sent every evening to the meter. Sometimes Elenia cannot deliver that plan, hence the meter might still fallback to the default configuration where the relay is enabled for night hours. To use relay data, spot price -based relay toggling have to be enabled from Elenia's website.
+Bank and mobile ID login are not supported. If an existing entry uses something
+other than your Aina email, remove it and add the integration again.
 
-Showing price and relay data for each hours in a day creates quite a many sensors. If you don't need them, they can be disabled while setting up the integration. Sensors for current hour are still created.
+## Sensors
 
-At the moment only newer metering devices are supported.
+| Sensor | What it shows |
+| --- | --- |
+| Electric consumption total and phases 1–3 | Cumulative energy readings in kWh |
+| Current spot price | Spot price in EUR/kWh |
+| Current distribution price | Distribution price in EUR/kWh |
+| Current spot and distribution price | The sum of those two prices in EUR/kWh |
+| Relay 1 / Relay 2 planned state | Whether each relay is scheduled to be on right now |
 
-#### Example of showing hourly consumption data
-Define first a Utility Meter -helper to collect hourly data. Set total consumption sensor as an input sensor. Meter reset cycle should be set to "Hourly".
-[Apexcharts-card](https://github.com/RomRider/apexcharts-card) can be used to show hourly consumption data in a graph:
+Meter readings and relay settings are checked hourly. Current prices and relay
+states update every 15 minutes using cached data. Missing price or relay data
+doesn't prevent consumption readings from updating.
 
-<img src="https://github.com/jrmattila/ha-elenia/blob/main/docs/apexcharts-example.png?raw=true" width="400">
+Relay sensors report the schedule only. **Off** means the relay isn't scheduled
+on during the current interval. **Unavailable** means its current schedule is
+unknown.
 
-Example config:
-```yaml
-type: custom:apexcharts-card
-graph_span: 1d
-apex_config:
-  chart:
-    stacked: true
-span:
-  end: day
-show:
-  last_updated: true
-header:
-  show: true
-  title: Electricity consumption
-series:
-  - entity: sensor.hourly_electricity_consumption # utility meter helper
-    name: Consumption
-    type: column
-    unit: " kWh"
-    group_by:
-      func: max
-      duration: 1h
-```
+## Tracking consumption
 
-## Future roadmap
-### Relay control
-I'm working on showing controls to configure the schedules of relays and configure other settings on the metering device. 
+The consumption sensors show running totals. To track hourly or daily usage,
+create a [Utility Meter helper](https://www.home-assistant.io/integrations/utility_meter/)
+under **Settings → Devices & services → Helpers → Create helper**.
 
-## Disclaimer
-This integration is neither controlled by, sponsored by, nor endorsed by the Elenia Verkko Oyj in any way. The data or functionality it offers, might not work, and you should not use it in any critical applications. Use it at your own risk.
+Select the total consumption sensor as the input, choose an hourly or daily
+cycle, and leave **Delta values** disabled. Tracking starts when the helper is
+created. Delayed readings can affect which period the usage is counted in.
+
+## Upgrading from 1.x
+
+Version 2 replaces the old hourly price and relay entities. Update your
+dashboards and automations to use the new sensors, then remove any unused old
+entities. Consumption entities are unchanged. Old price and relay history is
+not migrated.
+
+---
+
+This is an unofficial integration, not affiliated with or endorsed by Elenia
+Verkko Oyj.

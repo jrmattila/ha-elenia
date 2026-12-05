@@ -4,9 +4,9 @@
     "step": {
       "user": {
         "title": "Connect to Elenia",
-        "description": "Connect using your Elenia account",
+        "description": "Sign in with your Aina account (the email and password you use at aina.elenia.fi).",
         "data": {
-          "username": "Username",
+          "username": "Email",
           "password": "Password"
         }
       },
@@ -14,15 +14,25 @@
         "title": "Metering point",
         "description": "Select your metering point",
         "data": {
-          "metering_point": "Metering Point",
-          "price_sensor_for_each_hour": "Add separate price sensor for each hour (0-23)",
-          "relay_sensor_for_each_hour":"Add separate relay sensor for each hour (0-23)"
+          "metering_point": "Metering Point"
+        }
+      },
+      "reauth_confirm": {
+        "title": "Sign in to Aina again",
+        "description": "Aina rejected the saved password of {email}. Enter the current password of the Aina account.",
+        "data": {
+          "password": "Password"
         }
       }
     },
     "error": {
-      "auth": "Authentication failed. Please check your credentials.",
-      "no_metering_points": "No metering points available for your account."
+      "invalid_auth": "Aina rejected the email or password.",
+      "no_metering_points": "This Aina account has no metering points.",
+      "cannot_connect": "Could not reach Elenia. Please try again later.",
+      "unknown": "Unexpected answer from Elenia."
+    },
+    "abort": {
+      "reauth_successful": "Signed in to Aina again."
     }
   }
 }
